@@ -35,7 +35,7 @@
         <div class="form-group">
             <label>Author</label>
             <input type="text" name="source_author"
-                value="{{ highlight.page_author or (highlight.source.author if highlight.source else '') }}"
+                value="{{ highlight.page_author or (highlight.source.author if highlight.source else '') or '' }}"
                 placeholder="Author name">
         </div>
 

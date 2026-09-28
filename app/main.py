@@ -428,7 +428,7 @@ def create_highlight_with_metadata(
         source_id = source.id if source else None
         url = None
         page_title = None
-        page_author = None
+        page_author = source_author
     else:
         source, url, page_title, page_author = get_or_create_source(
             user_id=user_id,

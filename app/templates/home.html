@@ -14,15 +14,18 @@
         </div>
 
         <div id="extra-fields" style="display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
-            <!-- Source picker -->
-            <div style="position: relative; margin-bottom: 8px;" id="source-picker-wrap">
-                <input type="text" id="source-input" autocomplete="off" placeholder="Source (optional)"
-                    oninput="onSourceInput(this)" onfocus="onSourceFocus()" onblur="onSourceBlur()"
-                    onkeydown="onSourceKeydown(event)">
-                <input type="hidden" name="source_id" id="source-id-hidden">
-                <input type="hidden" name="source_url" id="source-url-hidden">
-                <input type="hidden" name="source_title" id="source-title-hidden">
-                <div id="source-dropdown" class="search-dropdown"></div>
+            <div class="grid-two" style="margin-bottom: 8px;">
+                <input type="text" name="source_author" id="quick-author" placeholder="Author (optional)">
+                <!-- Source picker -->
+                <div style="position: relative;" id="source-picker-wrap">
+                    <input type="text" id="source-input" autocomplete="off" placeholder="Source (optional)"
+                        oninput="onSourceInput(this)" onfocus="onSourceFocus()" onblur="onSourceBlur()"
+                        onkeydown="onSourceKeydown(event)">
+                    <input type="hidden" name="source_id" id="source-id-hidden">
+                    <input type="hidden" name="source_url" id="source-url-hidden">
+                    <input type="hidden" name="source_title" id="source-title-hidden">
+                    <div id="source-dropdown" class="search-dropdown"></div>
+                </div>
             </div>
             <div class="grid-two" style="margin-bottom: 12px;">
                 <input type="text" name="note" id="quick-note" placeholder="Note (optional)">
@@ -259,6 +262,7 @@
         document.getElementById('source-id-hidden').value = '';
         document.getElementById('source-url-hidden').value = '';
         document.getElementById('source-title-hidden').value = '';
+        document.getElementById('quick-author').value = '';
         document.getElementById('quick-tags').value = '';
         document.getElementById('quick-note').value = '';
         hideSourceDropdown();

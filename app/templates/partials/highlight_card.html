@@ -3,6 +3,11 @@
     <!-- Top meta row: source, date, status | fav, menu -->
     <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px;">
         <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; flex-wrap: wrap;">
+            {% set author = highlight.page_author or (highlight.source.author if highlight.source else None) %}
+            {% if author %}
+            <a href="{% if highlight.source and highlight.source.author == author %}/sources?author={{ author|urlencode }}{% else %}/search?q={{ author|urlencode }}{% endif %}" style="color: var(--muted); text-decoration: none; transition: color 0.15s;" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--muted)'">{{ author }}</a>
+            {% if highlight.source %}<span class="muted-2">·</span>{% endif %}
+            {% endif %}
             {% if highlight.source %}
             {% if highlight.source.type.value == 'web' %}
             {% if highlight.url %}
