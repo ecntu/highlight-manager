@@ -894,6 +894,9 @@ def login(
     return RedirectResponse(url="/highlights", status_code=303)
 
 
+HOME_DEVICE_COOKIE = "home_device_id"
+
+
 @app.get("/highlights", response_class=HTMLResponse)
 def list_highlights(
     request: Request,
@@ -903,6 +906,7 @@ def list_highlights(
 ):
     get_or_create_web_device(user.id, db, backfill=True)
     now = datetime.utcnow()
+    cookie_device_id = request.cookies.get(HOME_DEVICE_COOKIE)
     home_filter_devices = (
         db.query(Device)
         .filter(
@@ -913,11 +917,12 @@ def list_highlights(
         .order_by(Device.name.asc())
         .all()
     )
-    selected_home_device_id = (
-        device_id.strip()
-        if device_id is not None
-        else (user.default_home_device_id or "")
-    )
+    if device_id is not None:
+        selected_home_device_id = device_id.strip()
+    elif cookie_device_id is not None:
+        selected_home_device_id = cookie_device_id
+    else:
+        selected_home_device_id = user.default_home_device_id or ""
     selected_home_device = None
     if selected_home_device_id:
         selected_home_device = (
@@ -931,7 +936,7 @@ def list_highlights(
             .first()
         )
         if not selected_home_device:
-            if device_id is None:
+            if device_id is None and cookie_device_id is None:
                 user.default_home_device_id = None
                 db.commit()
             selected_home_device_id = ""
@@ -986,7 +991,7 @@ def list_highlights(
         .limit(20)
         .all()
     )
-    return templates.TemplateResponse(
+    response = templates.TemplateResponse(
         "home.html",
         {
             "request": request,
@@ -1000,6 +1005,17 @@ def list_highlights(
             "current_user": user,
         },
     )
+    if device_id is not None:
+        response.set_cookie(
+            HOME_DEVICE_COOKIE,
+            selected_home_device_id,
+            max_age=60 * 60 * 24 * 365,
+            samesite="lax",
+            httponly=True,
+        )
+    elif cookie_device_id is not None and cookie_device_id != selected_home_device_id:
+        response.delete_cookie(HOME_DEVICE_COOKIE)
+    return response
 
 
 @app.post("/highlights")
@@ -1245,8 +1261,11 @@ def update_home_settings(
     if is_htmx(request):
         response = Response(status_code=200)
         response.headers["HX-Redirect"] = "/settings"
-        return response
-    return RedirectResponse(url="/settings", status_code=303)
+    else:
+        response = RedirectResponse(url="/settings", status_code=303)
+    # A new account default replaces this browser's sticky filter
+    response.delete_cookie(HOME_DEVICE_COOKIE)
+    return response
 
 
 @app.post("/settings/ntfy")

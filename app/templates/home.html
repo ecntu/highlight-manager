@@ -221,8 +221,11 @@
 
         document.getElementById('tab-highlights').className = 'tab-btn' + (showingHighlights ? ' tab-btn--active' : '');
         document.getElementById('tab-sources').className = 'tab-btn' + (!showingHighlights ? ' tab-btn--active' : '');
+        try { localStorage.setItem('recentTab', tab); } catch {}
     }
-    switchRecentTab('highlights');
+    let _savedRecentTab = 'highlights';
+    try { if (localStorage.getItem('recentTab') === 'sources') _savedRecentTab = 'sources'; } catch {}
+    switchRecentTab(_savedRecentTab);
 </script>
 
 <script>
