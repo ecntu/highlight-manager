@@ -106,7 +106,7 @@ textarea { resize: vertical; }
   font-size: 13.5px;
   line-height: 1.65;
   min-height: 80px;
-  max-height: 120px;
+  max-height: 240px;
   color: var(--text);
 }
 

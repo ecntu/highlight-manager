@@ -103,14 +103,15 @@ async function initialize() {
 formEl.addEventListener("submit", async (event) => {
   event.preventDefault();
   const settings = await getSettings();
-  if (!settings.baseUrl || !settings.apiKey || !currentPage?.text) {
-    setStatus("Missing configuration or selected text.", "error");
+  const text = textEl.value.trim();
+  if (!settings.baseUrl || !settings.apiKey || !text) {
+    setStatus(text ? "Missing configuration." : "Highlight text is empty.", "error");
     return;
   }
 
   const reminderValue = new FormData(formEl).get("reminder");
   const formData = new FormData();
-  formData.set("text", currentPage.text);
+  formData.set("text", text);
   formData.set("source_url", currentPage.url || "");
   formData.set("source_title", currentPage.title || "");
   if (tagsEl.value.trim()) {
@@ -142,6 +143,7 @@ formEl.addEventListener("submit", async (event) => {
 
     setStatus("Highlight saved.", "success");
     saveButtonEl.textContent = "Saved";
+    setTimeout(() => window.close(), 900);
   } catch (error) {
     setStatus(error.message || "Save failed.", "error");
     saveButtonEl.disabled = false;
